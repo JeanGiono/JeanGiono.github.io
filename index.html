@@ -1,146 +1,1202 @@
-<!doctype html>
-<html lang="zh-Hant">
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>套房平面圖</title>
-  <style>
-    :root {
-      --bg: #f3f5f7;
-      --paper: #fff;
-      --line: #1f2937;
-      --zone: #eff6ff;
-      --accent: #1d4ed8;
-      --txt: #111827;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--txt);
-      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
-    .sheet {
-      width: min(100%, 1000px);
-      background: var(--paper);
-      border-radius: 14px;
-      box-shadow: 0 12px 28px rgba(0,0,0,.14);
-      padding: 16px;
-    }
-    h1 { margin: 0 0 8px; font-size: 22px; }
-    .subtitle { margin: 0 0 14px; font-size: 13px; color: #4b5563; }
-    svg { width: 100%; height: auto; border: 1px solid #d1d5db; background: #fff; }
-    .wall { stroke: var(--line); stroke-width: 10; fill: none; }
-    .inner { stroke: var(--line); stroke-width: 5; fill: none; }
-    .zone { fill: var(--zone); stroke: #93c5fd; stroke-width: 2; stroke-dasharray: 7 5; }
-    .furniture { fill: #f8fafc; stroke: #6b7280; stroke-width: 2.5; }
-    .fixture { fill: none; stroke: #374151; stroke-width: 2.5; }
-    .label { font-size: 16px; font-weight: 700; fill: #111827; }
-    .small { font-size: 12px; fill: #374151; }
-    .dim { stroke: var(--accent); stroke-width: 2; marker-start: url(#arrow); marker-end: url(#arrow); }
-    .dim-text { font-size: 12px; fill: var(--accent); font-weight: 700; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>影響空軍修護人員離職因素之研究問卷</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', '微軟正黑體', 'Microsoft JhengHei', sans-serif;
+            scroll-behavior: smooth; 
+        }
+
+        /* --- 1. 禁用瀏覽器提示頁面樣式 --- */
+        #browser-blocker {
+            display: none; /* 預設隱藏 */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #f8fafc; /* Tailwind slate-50 */
+            z-index: 2000;
+            padding: 2rem;
+            text-align: center;
+        }
+        #browser-blocker-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+
+        /* --- 2. DEMATEL 主評估表樣式 --- */
+        .dematel-table th, .dematel-table td {
+            padding: 0.5rem 0.25rem; 
+            text-align: center;
+            border: 1px solid #e2e8f0; /* Tailwind gray-200 */
+            vertical-align: middle; 
+        }
+        .dematel-table thead th.aspect-cell { /* 頂部橫向表頭 */
+            min-width: 4.8rem; 
+            height: 4.5em;    
+            line-height: 1.35; 
+            padding-top: 0.4rem; 
+            padding-bottom: 0.4rem;
+            font-weight: 600; 
+        }
+        .dematel-table tbody td.aspect-name-col { /* 左側縱向表頭 */
+            min-width: 6.5rem; 
+            height: 3.5em;   
+            line-height: 1.35;
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+            font-weight: 600;
+            background-color: #f8fafc; /* Tailwind slate-50 */
+            position: sticky;
+            left: 0;
+            z-index: 10;
+        }
+        .dematel-table thead th.aspect-name-col { /* 左上角標題 */
+             min-width: 8.5rem; 
+             height: 4.5em; 
+             line-height: 1.35;
+             background-color: #f1f5f9; /* Tailwind slate-100 */
+             position: sticky;
+             top: 0;
+             left: 0;
+             z-index: 30;
+             font-weight: 600;
+        }
+        .dematel-table td.input-cell-container { /* 輸入格容器 */
+            height: 3.5em; 
+            padding: 0.25rem; 
+        }
+        .input-cell { /* 輸入框本身 */
+            width: 100%; 
+            max-width: 4em; 
+            padding: 0.4rem 0.2rem;
+            text-align: center;
+            border: 1px solid #cbd5e1; /* Tailwind slate-300 */
+            border-radius: 0.25rem;
+            box-sizing: border-box; 
+        }
+        .input-cell:focus {
+            border-color: #3b82f6; /* Tailwind sky-500 */
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+            outline: none;
+        }
+        .dematel-table td.diagonal-cell { /* 對角線儲存格 */
+            background-color: #4b5563; /* Tailwind gray-600 */
+            color: #4b5563;
+            user-select: none;
+            height: 3.5em; 
+        }
+        .dematel-table thead th { /* 凍結頂部表頭 */
+            position: sticky;
+            top: 0;
+            background-color: #f1f5f9; /* Tailwind slate-100 */
+            z-index: 20;
+        }
+
+        /* --- 3. 錯誤提示樣式 --- */
+        .input-cell.error-empty { 
+            border-color: #ef4444 !important; /* Tailwind red-500 */
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3) !important;
+        }
+        .input-cell.error-range { 
+             border-color: #f97316 !important; /* Tailwind orange-500 */
+             box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.3) !important;
+        }
+        .personal-info-field.error-empty-group > label:first-of-type, 
+        .personal-info-field.error-empty-group .radio-options-grid,
+        .personal-info-field.error-empty-group .flex.items-center.space-x-6, 
+        .personal-info-field.error-empty-group .flex.flex-col.space-y-2,
+        #retired_options.error-empty-group
+         {
+            border-left: 3px solid #ef4444; 
+            padding-left: 0.5rem;
+            background-color: #fef2f2; 
+        }
+        .custom-alert { display: none; position: fixed; left: 50%; top: 20px; transform: translateX(-50%); padding: 1rem 1.5rem; background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 0.375rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); z-index: 1000; font-size: 0.875rem; }
+        .custom-alert button { margin-left: 1rem; background-color: transparent; border: none; color: #b91c1c; font-weight: bold; cursor: pointer; }
+        
+        /* --- 4. 範例表格樣式 --- */
+        .example-table-示意 { 
+            border-collapse: collapse; margin-left: auto; margin-right: auto; border: 1px solid #9ca3af; 
+        }
+        .example-table-示意 th, .example-table-示意 td {
+            border: 1px solid #9ca3af; width: 3rem; height: 3rem; padding: 0; text-align: center; vertical-align: middle; font-size: 0.875rem; line-height: 3rem; 
+        }
+        .example-table-示意 th { background-color: #e5e7eb; font-weight: bold; }
+        .example-table-示意 td.diagonal-cell-示意 { background-color: #374151; color: #374151; }
+
+        .example-table-square { border-collapse: collapse; margin-left: auto; margin-right: auto; }
+        .example-table-square th, .example-table-square td {
+            border: 1px solid #9ca3af; width: 2.5rem; height: 2.5rem; padding: 0; text-align: center; vertical-align: middle; font-size: 0.875rem; line-height: 2.5rem; 
+        }
+        .example-table-square th { background-color: #e5e7eb; font-weight: bold; }
+        .example-table-square td.diagonal-cell-example { background-color: #374151; color: #374151; }
+        
+        /* --- 5. 其他通用樣式 --- */
+        .radio-options-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.5rem; }
+
+        /* --- 6. 列印專用樣式 --- */
+        @media print {
+            body { font-size: 10pt; margin: 0; padding: 0; background-color: #fff; }
+            .max-w-4xl { max-width: 100%; box-shadow: none; border: none; padding: 1cm; }
+            header, section:not(#printSectionDematalTable):not(#printSectionPersonalData), form > div:last-of-type, footer, #customAlert, .dematel-table-container, .print-hidden { display: none !important; }
+            #printSectionDematalTable { display: block !important; margin-bottom: 20px; overflow: visible; }
+            #printSectionDematalTable table { width: 100%; font-size: 8pt; border-collapse: collapse; table-layout: fixed; }
+            #printSectionDematalTable th, #printSectionDematalTable td { border: 1px solid #000 !important; padding: 2px; min-width: auto !important; background-color: #fff !important; word-break: break-all; vertical-align: middle; }
+            #printSectionDematalTable th.aspect-header-print { height: 3em; }
+            .diagonal-cell { background-color: #ccc !important; color: #ccc !important; }
+            #printSectionPersonalData { display: block !important; margin-top: 20px; }
+            #printSectionPersonalData h2 { font-size: 12pt; margin-bottom: 10px; }
+            #printSectionPersonalData p { font-size: 10pt; margin-bottom: 5px; }
+            .dematel-table-container { overflow: visible !important; }
+            .dematel-table thead th, .dematel-table tbody td:first-child { position: static !important; }
+        }
+        #printSectionDematalTable, #printSectionPersonalData { display: none; }
+
+        /* --- 7. 行動裝置響應式樣式 --- */
+        @media (max-width: 768px) {
+            .dematel-table-container { overflow-x: auto; max-height: 500px; }
+            .dematel-table thead th.aspect-cell { 
+                min-width: 4.5rem; height: auto; line-height: 1.3; font-size:0.75rem; padding-top: 0.3rem; padding-bottom: 0.3rem;
+            }
+            .dematel-table tbody td.aspect-name-col { 
+                min-width: 5.8rem; font-size:0.75rem; line-height: 1.3; height: 3.2em;
+            }
+            .dematel-table thead th.aspect-name-col { 
+                min-width: 7rem; font-size:0.75rem; line-height: 1.3; height: auto; padding-top: 0.3rem; padding-bottom: 0.3rem;
+            }
+            .dematel-table td.input-cell-container, .dematel-table td.diagonal-cell { height: 3.2em; }
+            .input-cell { width: 100%; max-width:3.5em; font-size: 0.875rem; padding: 0.3rem 0.1rem;}
+            .radio-options-grid { grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); } 
+            .example-table-示意 th, .example-table-示意 td { width: 2.5rem; height: 2.5rem; line-height: 2.5rem; font-size: 0.75rem; }
+            .example-table-square th, .example-table-square td { width: 2.2rem; height: 2.2rem; line-height: 2.2rem; font-size: 0.75rem;}
+            .personal-info-field.error-empty-group > label:first-of-type, .personal-info-field.error-empty-group .radio-options-grid, .personal-info-field.error-empty-group .flex.items-center.space-x-6, .personal-info-field.error-empty-group .flex.flex-col.space-y-2, #retired_options.error-empty-group {
+                padding-left: 0.25rem;
+            }
+        }
+
+        /* --- 8. 升級版：進度條、熱力色階、逐列模式、分析 --- */
+        #progressBarWrap { position: sticky; top: 0; z-index: 60; background:#fff; border:1px solid #e2e8f0; border-radius:.5rem; padding:.6rem .8rem; margin-bottom:1rem; box-shadow:0 2px 6px rgba(0,0,0,.06); }
+        #progressTrack { height:.8rem; background:#e2e8f0; border-radius:999px; overflow:hidden; }
+        #progressFill { height:100%; width:0%; background:linear-gradient(90deg,#0284c7,#059669); transition:width .25s; }
+        .input-cell[data-val="0"], .guided-input[data-val="0"] { background:#f1f5f9; }
+        .input-cell[data-val="1"], .guided-input[data-val="1"] { background:#bae6fd; }
+        .input-cell[data-val="2"], .guided-input[data-val="2"] { background:#fde68a; }
+        .input-cell[data-val="3"], .guided-input[data-val="3"] { background:#fdba74; }
+        .input-cell[data-val="4"], .guided-input[data-val="4"] { background:#f87171; color:#fff; font-weight:700; }
+        .mode-btn.active { background:#0369a1; color:#fff; }
+        .guided-row-item { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.55rem .25rem; border-bottom:1px solid #e2e8f0; }
+        .guided-input { width:4.5rem; padding:.55rem .25rem; text-align:center; border:1px solid #cbd5e1; border-radius:.375rem; font-size:1.05rem; box-sizing:border-box; }
+        .guided-input.error-empty { border-color:#ef4444 !important; box-shadow:0 0 0 2px rgba(239,68,68,.3); }
+        .guided-input.error-range { border-color:#f97316 !important; box-shadow:0 0 0 2px rgba(249,115,22,.3); }
+        .score-btns button { min-width:2.4rem; padding:.45rem 0; border:1px solid #cbd5e1; border-radius:.375rem; background:#fff; }
+        .score-btns button.sel { background:#0369a1; color:#fff; font-weight:700; }
+        .analysis-table { width:100%; border-collapse:collapse; font-size:.875rem; }
+        .analysis-table th, .analysis-table td { border:1px solid #e2e8f0; padding:.45rem .35rem; text-align:center; }
+        .analysis-table thead th { background:#f1f5f9; }
+        .group-cause { color:#b91c1c; font-weight:700; }
+        .group-effect { color:#0369a1; font-weight:700; }
+        #printAnalysisSection { display:none; }
+        @media print {
+            body.print-analysis #main-content > *:not(#printAnalysisSection) { display:none !important; }
+            body.print-analysis #printAnalysisSection { display:block !important; }
+            body.print-analysis #printSectionDematalTable, body.print-analysis #printSectionPersonalData { display:none !important; }
+            #printAnalysisSection table { width:100%; border-collapse:collapse; font-size:9pt; }
+            #printAnalysisSection th, #printAnalysisSection td { border:1px solid #000; padding:3px; text-align:center; }
+            #printAnalysisSection svg { max-width:100%; }
+        }
+    </style>
 </head>
-<body>
-  <main class="sheet">
-    <h1>套房空間配置平面圖（更新版）</h1>
-    <p class="subtitle">已依需求更新：入口收納、廚衛、客餐區、睡眠區與陽台設備，並標示主要尺寸與設備名稱。</p>
+<body class="bg-gray-100 p-4 md:p-8">
+    <!-- 禁用瀏覽器提示區塊 -->
+    <div id="browser-blocker">
+        <div id="browser-blocker-content">
+            <svg class="w-16 h-16 text-red-500 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            </svg>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">不支援的瀏覽器</h2>
+            <p class="text-gray-600 mb-6 max-w-md">
+                您目前使用的瀏覽器（如LINE或Juiker內建瀏覽器）可能無法支援本問卷的完整功能（如列印）。
+                為了獲得最佳體驗，請使用手機的預設瀏覽器（如 Safari 或 Chrome）開啟。
+            </p>
+            <p class="text-gray-500 text-sm mb-4">請點擊右上角選單，並選擇「在預設瀏覽器中開啟」。</p>
+            <button id="copyUrlButton" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2 px-6 rounded-lg shadow-md focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 transition duration-150 ease-in-out">
+                複製網址
+            </button>
+        </div>
+    </div>
 
-    <svg viewBox="0 0 980 1520" role="img" aria-label="套房平面配置圖">
-      <defs>
-        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-          <path d="M0 0 L10 5 L0 10z" fill="#1d4ed8" />
-        </marker>
-      </defs>
+    <!-- 彈出式警示訊息 -->
+    <div id="customAlert" class="custom-alert">
+        <span id="customAlertMessage"></span>
+        <button onclick="document.getElementById('customAlert').style.display='none'">&times;</button>
+    </div>
 
-      <path class="wall" d="M140 80 L140 1440 L840 1440 L840 80" />
+    <!-- 主要問卷內容 -->
+    <div id="main-content" class="max-w-4xl mx-auto bg-white p-6 md:p-10 rounded-lg shadow-xl">
+        <div id="progressBarWrap" class="print-hidden">
+            <div class="flex justify-between items-center text-sm font-semibold text-gray-700 mb-1">
+                <span>填答進度</span><span id="progressText">已填 0 / 210（0%）</span>
+            </div>
+            <div id="progressTrack"><div id="progressFill"></div></div>
+            <p class="text-xs text-gray-500 mt-1">輸入即自動儲存進度於本裝置瀏覽器。</p>
+        </div>
 
-      <line class="inner" x1="140" y1="1160" x2="840" y2="1160" />
-      <line class="inner" x1="560" y1="1160" x2="560" y2="1440" />
-      <line class="inner" x1="700" y1="1160" x2="700" y2="1440" />
-      <line class="inner" x1="140" y1="630" x2="840" y2="630" />
+        <header class="text-center mb-8">
+            <h1 class="text-2xl md:text-3xl font-bold text-sky-700 mb-2">「影響空軍修護人員離職因素之研究」問卷</h1>
+            <p class="text-sm text-gray-600">
+                這是一份純學術之問卷研究，本問卷所有資料僅作為研究之目的，絕對保密，請您依實際感受最直接的反應填寫此份問卷，誠摯感謝您熱心的協助！
+            </p>
+            <div class="mt-2 text-xs text-gray-500">
+                <p>國立台北大學企業管理研究所</p>
+                <p>指導教授：劉仲矩 老師</p>
+                <p>研究生：張靖興 學生</p>
+            </div>
+        </header>
 
-      <rect class="zone" x="150" y="1180" width="400" height="250" />
-      <text class="label" x="165" y="1205">入口與收納區</text>
-      <rect class="furniture" x="165" y="1240" width="65" height="170" />
-      <text class="small" x="197" y="1328" text-anchor="middle" transform="rotate(-90 197 1328)">洞洞板</text>
-      <rect class="furniture" x="235" y="1240" width="72" height="170" />
-      <text class="small" x="271" y="1328" text-anchor="middle" transform="rotate(-90 271 1328)">鞋櫃 H106</text>
-      <rect class="furniture" x="312" y="1240" width="92" height="170" />
-      <text class="small" x="358" y="1328" text-anchor="middle" transform="rotate(-90 358 1328)">置物/電器櫃 H107</text>
-      <rect class="furniture" x="412" y="1188" width="130" height="236" />
-      <text class="small" x="477" y="1302" text-anchor="middle">衣櫃 360×88</text>
-      <text class="small" x="477" y="1320" text-anchor="middle">門板下放行李箱</text>
+        <section class="mb-8 p-4 bg-sky-50 rounded-md border border-sky-200">
+            <h2 class="text-lg font-semibold text-sky-700 mb-3">壹、十五項構面影響關係之評比</h2>
+            <p class="text-sm text-gray-700 mb-2"><strong>填寫指標說明：</strong></p>
+            <ul class="list-disc list-inside text-sm text-gray-700 mb-3 space-y-1">
+                <li><strong>0：</strong>完全沒有影響</li>
+                <li><strong>1：</strong>低度影響</li>
+                <li><strong>2：</strong>中度影響</li>
+                <li><strong>3：</strong>高度影響</li>
+                <li><strong>4：</strong>極高度影響</li>
+            </ul>
+            <div class="text-sm text-gray-700 space-y-2">
+                <p><strong>舉例說明：</strong></p>
+                <ul class="list-decimal list-inside ml-4 space-y-1">
+                    <li>若您認為「構面A」對「構面B」的影響程度為「高影響」，則請在下表「構面A」列與「構面B」行的交叉儲存格中填入數字「3」。</li>
+                    <li>若您認為「構面B」對「構面A」的影響程度為「極高影響」，則請在「構面B」列與「構面A」行的交叉儲存格中填入數字「4」。</li>
+                </ul>
+                <div class="flex justify-center my-3">
+                    <div class="w-auto bg-white shadow">
+                         <p class="text-center font-semibold mb-1 pt-2">影響程度示意</p>
+                        <table class="example-table-示意"> 
+                            <thead>
+                                <tr><th> </th><th>構面A</th><th>構面B</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><th>構面A</th><td class="diagonal-cell-示意">██</td><td>3</td></tr>
+                                <tr><th>構面B</th><td>4</td><td class="diagonal-cell-示意">██</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p class="font-medium bg-amber-100 p-2 rounded-md border border-amber-300">
+                    <span class="font-bold text-red-600">請特別注意：</span>構面間互相影響並不一定相等（即表格右上半部與左下半部之答案不一定對稱）。對角線部分（構面對自身的影響）無需填寫。
+                </p>
+            </div>
+        </section>
 
-      <path class="fixture" d="M140 1440 A130 130 0 0 1 270 1310" />
-      <line class="fixture" x1="140" y1="1440" x2="270" y2="1310" />
-      <text class="small" x="170" y="1466">大門</text>
+        <section class="mb-8 p-4 bg-emerald-50 rounded-md border border-emerald-200">
+            <h2 class="text-lg font-semibold text-emerald-700 mb-3">貳、填答問卷之範例</h2>
+            <p class="text-sm text-gray-700 mb-2">(0：無影響；1：低影響；2：中影響；3：高影響；4：極高影響)</p>
+            <div class="overflow-x-auto pb-2">
+                <table class="example-table-square"> 
+                    <thead>
+                        <tr>
+                            <th></th> 
+                            <th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>A</strong></td><td class="diagonal-cell-example">██</td><td>3</td><td>4</td><td>2</td><td>0</td><td>1</td></tr>
+                        <tr><td><strong>B</strong></td><td>0</td><td class="diagonal-cell-example">██</td><td>3</td><td>4</td><td>2</td><td>1</td></tr>
+                        <tr><td><strong>C</strong></td><td>2</td><td>4</td><td class="diagonal-cell-example">██</td><td>3</td><td>3</td><td>4</td></tr>
+                        <tr><td><strong>D</strong></td><td>3</td><td>4</td><td>1</td><td class="diagonal-cell-example">██</td><td>3</td><td>2</td></tr>
+                        <tr><td><strong>E</strong></td><td>1</td><td>3</td><td>1</td><td>2</td><td class="diagonal-cell-example">██</td><td>4</td></tr>
+                        <tr><td><strong>F</strong></td><td>0</td><td>4</td><td>2</td><td>1</td><td>3</td><td class="diagonal-cell-example">██</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-xs text-gray-600 mt-2"><em>(填答時請注意：此表格右上方與左下方之答案不一定對稱)</em></p>
+        </section>
 
-      <rect class="zone" x="565" y="1180" width="130" height="250" />
-      <text class="label" x="571" y="1206">廚房</text>
-      <rect class="furniture" x="574" y="1222" width="48" height="95" />
-      <text class="small" x="598" y="1274" text-anchor="middle" transform="rotate(-90 598 1274)">冰箱</text>
-      <rect class="furniture" x="625" y="1222" width="58" height="95" />
-      <text class="small" x="654" y="1248" text-anchor="middle">水槽</text>
-      <text class="small" x="654" y="1264" text-anchor="middle">上烘碗機</text>
-      <rect class="furniture" x="574" y="1322" width="109" height="55" />
-      <circle class="fixture" cx="614" cy="1350" r="11" />
-      <circle class="fixture" cx="646" cy="1350" r="11" />
-      <text class="small" x="628" y="1397" text-anchor="middle">IH 爐 ×2</text>
+        <form id="dematelForm">
+            <section class="mb-8">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">參、DEMATEL 影響程度評估表</h2>
+                <div class="flex flex-wrap gap-2 mb-3 print-hidden">
+                    <button type="button" id="modeTableBtn" class="mode-btn active px-4 py-2 rounded-lg border border-sky-700 text-sky-700 font-semibold">完整表格模式</button>
+                    <button type="button" id="modeGuidedBtn" class="mode-btn px-4 py-2 rounded-lg border border-sky-700 text-sky-700 font-semibold">逐列引導模式</button>
+                    <button type="button" id="jumpNextBtn" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold">跳到下一個未填格</button>
+                </div>
 
-      <rect class="zone" x="705" y="1180" width="130" height="250" />
-      <text class="label" x="715" y="1206">浴室</text>
-      <ellipse class="fixture" cx="770" cy="1248" rx="34" ry="24" />
-      <text class="small" x="770" y="1252" text-anchor="middle">洗手台</text>
-      <rect class="furniture" x="726" y="1278" width="45" height="54" rx="4" />
-      <text class="small" x="748" y="1310" text-anchor="middle">馬桶</text>
-      <rect class="furniture" x="777" y="1278" width="48" height="128" />
-      <text class="small" x="801" y="1345" text-anchor="middle" transform="rotate(-90 801 1345)">淋浴區</text>
-      <text class="small" x="712" y="1410">110V</text>
-      <text class="small" x="782" y="1410">220V</text>
+                <div class="dematel-table-container">
+                    <table class="min-w-full border-collapse dematel-table"> 
+                        <thead>
+                            <tr>
+                                <th class="aspect-name-col">影響構面(i)↓ <br> 被影響構面(j)→</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div id="guidedPanel" class="hidden border border-sky-200 bg-sky-50 rounded-lg p-4 print-hidden">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                        <h3 id="guidedTitle" class="text-lg font-bold text-sky-800"></h3>
+                        <span id="guidedRowStatus" class="text-sm font-semibold"></span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-2">請評比此構面對其他構面的影響程度（0：無影響；1：低；2：中；3：高；4：極高）。</p>
+                    <div id="guidedList"></div>
+                    <div class="flex justify-between mt-4 gap-2">
+                        <button type="button" id="guidedPrevBtn" class="px-5 py-2 rounded-lg bg-gray-500 hover:bg-gray-600 text-white font-semibold">上一列</button>
+                        <button type="button" id="guidedNextBtn" class="px-5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold">下一列</button>
+                    </div>
+                </div>
 
-      <rect class="zone" x="150" y="650" width="690" height="500" />
-      <text class="label" x="165" y="678">起居與用餐區</text>
-      <rect class="furniture" x="190" y="760" width="95" height="260" />
-      <text class="small" x="206" y="895" transform="rotate(-90 206 895)">65吋 TV牆</text>
-      <text class="small" x="220" y="895" transform="rotate(-90 220 895)">冷氣/機上盒/WiFi</text>
-      <rect class="furniture" x="430" y="760" width="220" height="120" rx="12" />
-      <text class="small" x="540" y="827" text-anchor="middle">雙人沙發 IKEA SALTSJÖBADEN</text>
-      <rect class="furniture" x="460" y="930" width="230" height="70" rx="4" />
-      <text class="small" x="575" y="957" text-anchor="middle">IKEA NORDEN 摺疊桌</text>
-      <text class="small" x="575" y="976" text-anchor="middle">26/89/152 × 80</text>
-      <rect class="furniture" x="760" y="760" width="70" height="300" />
-      <text class="small" x="795" y="840" text-anchor="middle" transform="rotate(-90 795 840)">電器櫃</text>
-      <text class="small" x="810" y="840" text-anchor="middle" transform="rotate(-90 810 840)">微波/熱水壺/氣炸/電鍋</text>
-      <line class="dim" x1="350" y1="1060" x2="440" y2="1060" />
-      <text class="dim-text" x="395" y="1046" text-anchor="middle">走道 90cm</text>
+            </section>
 
-      <rect class="zone" x="150" y="100" width="690" height="510" />
-      <text class="label" x="165" y="130">睡眠區</text>
-      <rect class="furniture" x="300" y="220" width="310" height="320" />
-      <text class="small" x="455" y="385" text-anchor="middle">Queen Bed 182 × 188</text>
-      <rect class="furniture" x="630" y="420" width="70" height="70" />
-      <text class="small" x="665" y="458" text-anchor="middle">床邊桌 40×40</text>
-      <rect class="furniture" x="705" y="360" width="110" height="90" />
-      <text class="small" x="760" y="405" text-anchor="middle">化妝台 90×50</text>
+            <section class="mb-8 p-4 bg-indigo-50 rounded-md border border-indigo-200">
+                 <h2 class="text-lg font-semibold text-indigo-700 mb-3">構面定義說明</h2>
+                 <ul class="space-y-2 text-sm text-gray-700">
+                    <li><strong>1. 勞役不均：</strong> 工作任務分配不合理，常以低階優先，導致部分人員承擔過多工作。</li>
+                    <li><strong>2. 任務壓力：</strong> 工作時間過長，工作量過多或工作內容過於繁重導致身心疲憊。</li>
+                    <li><strong>3. 職業傷害：</strong> 飛機修護環境噪音過大，或需長時間承受大量廢氣或化學溶劑。</li>
+                    <li><strong>4. 薪資待遇：</strong> 薪資待遇沒辦法確實反應在高工時或高壓工作環境。</li>
+                    <li><strong>5. 成就實現：</strong> 從工作中獲得的自我價值感與滿足感不足，缺乏對個人能力與貢獻的肯定。</li>
+                    <li><strong>6. 職涯發展：</strong> 軍職專長與民間產業難以銜接，需提早退伍提升職涯競爭力。</li>
+                    <li><strong>7. 社會認同：</strong> 自覺社會大眾對軍人職業認同感低，進而影響自豪感並降低留營意願。</li>
+                    <li><strong>8. 期望落差：</strong> 部隊工作內容與個人預期想像落差過大。</li>
+                    <li><strong>9. 權威壓迫：</strong> 單位存在不健康的權力關係，高階濫用職權使部屬感到壓迫及不尊重。</li>
+                    <li><strong>10. 同袍互動：</strong> 同袍間價值觀、個性、工作行為相左在溝通協作上產生困難或衝突。</li>
+                    <li><strong>11. 人力匱乏：</strong> 人員離退後單位職缺人力長時間未能補充，增加工時負荷。</li>
+                    <li><strong>12. 輕視專業：</strong> 修護人員與飛行人員意見相左時，修護人員的意見往往難以被採納。</li>
+                    <li><strong>13. 家庭照顧：</strong> 工作佔據私人時間過多對家庭照護不足無法充分陪伴家人。</li>
+                    <li><strong>14. 就業市場：</strong> 民間企業提供更具吸引力的職涯發展機會工作選擇更加多元。</li>
+                    <li><strong>15. 政策疑慮：</strong> 國家退撫、薪資政策變動頻繁，使得軍人對於未來權益保障產生不確定感與擔憂。</li>
+                 </ul>
+            </section>
 
-      <rect class="zone" x="150" y="20" width="690" height="58" />
-      <text class="label" x="165" y="55">陽台 / 室外區</text>
-      <rect class="furniture" x="610" y="28" width="76" height="40" />
-      <rect class="furniture" x="692" y="28" width="76" height="40" />
-      <text class="small" x="650" y="53" text-anchor="middle">室外機</text>
-      <text class="small" x="730" y="53" text-anchor="middle">室外機</text>
-      <text class="small" x="780" y="53">220V</text>
+            <section id="personalDataSection" class="mb-8 p-6 bg-gray-50 rounded-lg border border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-800 mb-6">肆、個人基本資料</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                    <div class="personal-info-field" data-field-name="gender">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">1. 性別：</label>
+                        <div class="flex items-center space-x-6">
+                            <label class="flex items-center"><input type="radio" name="gender" value="生理男" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 生理男</label>
+                            <label class="flex items-center"><input type="radio" name="gender" value="生理女" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 生理女</label>
+                        </div>
+                    </div>
+                    <div class="personal-info-field" data-field-name="experience">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">2. 年資：</label>
+                        <div class="radio-options-grid mt-1">
+                            <label class="flex items-center"><input type="radio" name="experience" value="0-5年" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 0-5年</label>
+                            <label class="flex items-center"><input type="radio" name="experience" value="5-10年" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 5-10年</label>
+                            <label class="flex items-center"><input type="radio" name="experience" value="10-15年" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 10-15年</label>
+                            <label class="flex items-center"><input type="radio" name="experience" value="15-20年" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 15-20年</label>
+                            <label class="flex items-center"><input type="radio" name="experience" value="20-25年(含以上)" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 20-25年(含以上)</label>
+                        </div>
+                    </div>
+                    <div class="personal-info-field" data-field-name="education">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">3. 教育程度：</label>
+                        <div class="radio-options-grid mt-1">
+                            <label class="flex items-center"><input type="radio" name="education" value="高中" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 高中</label>
+                            <label class="flex items-center"><input type="radio" name="education" value="專科" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 專科</label>
+                            <label class="flex items-center"><input type="radio" name="education" value="大學" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 大學</label>
+                            <label class="flex items-center"><input type="radio" name="education" value="研究所(含以上)" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 研究所(含以上)</label>
+                        </div>
+                    </div>
+                    <div class="personal-info-field" data-field-name="rank">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">4. 階級：</label>
+                        <div class="radio-options-grid mt-1">
+                            <label class="flex items-center"><input type="radio" name="rank" value="士兵" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 士兵</label>
+                            <label class="flex items-center"><input type="radio" name="rank" value="士官" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 士官</label>
+                            <label class="flex items-center"><input type="radio" name="rank" value="軍官" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 軍官</label>
+                        </div>
+                    </div>
+                    <div class="personal-info-field" data-field-name="job_type">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">5. 職務類型：</label>
+                        <div class="flex items-center space-x-6">
+                            <label class="flex items-center"><input type="radio" name="job_type" value="領導職" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 領導職</label>
+                            <label class="flex items-center"><input type="radio" name="job_type" value="非領導職" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 非領導職</label>
+                        </div>
+                    </div>
+                    <div class="personal-info-field" data-field-name="military_service_status">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">6. 兵役情況：</label>
+                        <div class="flex flex-col space-y-2">
+                             <label class="flex items-center"><input type="radio" name="military_service_status" value="現役" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 現役</label>
+                             <div class="ml-0">
+                                <label class="flex items-center mt-1"><input type="radio" name="military_service_status" value="已退役" id="retired_radio" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 已退役</label>
+                                <div id="retired_options" class="ml-6 mt-1 space-y-1 hidden personal-info-field" data-field-name="military_service_detail">
+                                   <label class="flex items-center"><input type="radio" name="military_service_detail" value="服滿役期" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 服滿役期</label>
+                                   <label class="flex items-center"><input type="radio" name="military_service_detail" value="未服滿役期" class="focus:ring-sky-500 h-4 w-4 text-sky-600 border-gray-300 rounded mr-1.5"> 未服滿役期</label>
+                                </div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-      <line class="dim" x1="110" y1="90" x2="110" y2="1440" />
-      <text class="dim-text" x="88" y="770" transform="rotate(-90 88 770)">全長約 860 cm</text>
-      <line class="dim" x1="150" y1="1475" x2="840" y2="1475" />
-      <text class="dim-text" x="495" y="1498" text-anchor="middle">室內寬約 380 cm</text>
-    </svg>
-  </main>
+            <div class="mt-10 text-center flex justify-center items-center gap-4 flex-wrap print-hidden">
+                <button type="button" id="saveProgressButton" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 transition duration-150 ease-in-out">
+                    儲存進度
+                </button>
+                <button type="submit" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3 px-8 rounded-lg shadow-md focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 transition duration-150 ease-in-out">
+                    提交問卷
+                </button>
+                <button type="button" id="exportJsonBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md">匯出 JSON</button>
+                <button type="button" id="exportCsvBtn" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md">匯出 CSV</button>
+            </div>
+        </form>
+
+
+        <section id="analysisSection" class="mb-8 p-4 md:p-6 bg-violet-50 rounded-lg border border-violet-200 print-hidden">
+            <h2 class="text-xl font-semibold text-violet-800 mb-3">伍、DEMATEL 分析（升級版）</h2>
+            <p class="text-sm text-gray-700 mb-3">填滿 210 格後可分析本份填答；或匯入多份本工具匯出的 JSON，自動算平均矩陣後分析。正規化除以最大列和與最大行和的較大者，總影響矩陣 T = X(I−X)<sup>−1</sup>。</p>
+            <div class="flex flex-wrap gap-2 mb-3">
+                <button type="button" id="analyzeCurrentBtn" class="px-5 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold">分析本份填答</button>
+                <label class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">匯入多份 JSON 算平均
+                    <input type="file" id="importJsonInput" accept=".json,application/json" multiple class="hidden">
+                </label>
+                <button type="button" id="printAnalysisBtn" class="px-5 py-2 rounded-lg bg-gray-700 hover:bg-gray-800 text-white font-semibold" disabled>列印分析報告</button>
+            </div>
+            <p id="importStatus" class="text-sm text-gray-600 mb-2"></p>
+            <div id="analysisResults" class="hidden">
+                <h3 class="font-bold text-gray-800 mt-4 mb-2">分析結果（依中心度 D+R 排序）</h3>
+                <div class="overflow-x-auto"><table class="analysis-table" id="analysisTable"></table></div>
+                <h3 class="font-bold text-gray-800 mt-6 mb-2">因果圖（x：中心度 D+R，y：原因度 D−R）</h3>
+                <div id="scatterWrap" class="bg-white rounded border border-gray-200 p-2"></div>
+                <h3 class="font-bold text-gray-800 mt-6 mb-2">影響網路圖</h3>
+                <label class="text-sm text-gray-700">門檻值：<span id="thresholdValue"></span>（預設為 T 全部元素平均；只畫 T<sub>ij</sub> ≥ 門檻且 i≠j 的影響）</label>
+                <input type="range" id="thresholdSlider" class="w-full" step="0.001">
+                <p id="edgeCount" class="text-sm text-gray-600"></p>
+                <div id="networkWrap" class="bg-white rounded border border-gray-200 p-2"></div>
+            </div>
+        </section>
+        <div id="printAnalysisSection"></div>
+        <div id="printSectionDematalTable" style="display: none;"></div>
+        <div id="printSectionPersonalData" style="display: none;"></div>
+
+        <footer class="mt-12 text-center text-sm text-gray-600 border-t pt-6">
+            <p>此份問卷到此結束，感謝您在百忙之中撥冗填答，衷心感謝您對本研究之支持！</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- 1. 初始化與全域變數 ---
+        const aspects = ["勞役不均", "任務壓力", "職業傷害", "薪資待遇", "成就實現", "職涯發展", "社會認同", "期望落差", "權威壓迫", "同袍互動", "人力匱乏", "輕視專業", "家庭照顧", "就業市場", "政策疑慮"];
+        const N = aspects.length;
+        const TOTAL_CELLS = N * (N - 1); // 210
+        const dematelForm = document.getElementById('dematelForm');
+        const localStorageKey = 'dematelSurveyProgress_v1'; // 沿用原版 key，相容既有進度
+        let currentMode = 'table';
+        let guidedRow = 0;
+        let lastAnalysis = null; // {sourceLabel, matrix, result}
+        let autosaveTimer = null;
+
+        // === DEMATEL CORE START ===
+        function normalizeMatrix(A) {
+            const n = A.length;
+            let maxRow = 0, maxCol = 0;
+            for (let i = 0; i < n; i++) {
+                let rs = 0, cs = 0;
+                for (let j = 0; j < n; j++) { rs += A[i][j]; cs += A[j][i]; }
+                if (rs > maxRow) maxRow = rs;
+                if (cs > maxCol) maxCol = cs;
+            }
+            const s = Math.max(maxRow, maxCol);
+            if (s === 0) return A.map(row => row.map(() => 0));
+            return A.map(row => row.map(v => v / s));
+        }
+        function invertMatrix(M) {
+            const n = M.length;
+            const A = M.map((row, i) => row.slice().concat(Array.from({length: n}, (_, j) => i === j ? 1 : 0)));
+            for (let col = 0; col < n; col++) {
+                let pivot = col;
+                for (let r = col + 1; r < n; r++) if (Math.abs(A[r][col]) > Math.abs(A[pivot][col])) pivot = r;
+                if (Math.abs(A[pivot][col]) < 1e-12) throw new Error('矩陣不可逆（奇異矩陣）');
+                if (pivot !== col) { const t = A[col]; A[col] = A[pivot]; A[pivot] = t; }
+                const d = A[col][col];
+                for (let j = 0; j < 2 * n; j++) A[col][j] /= d;
+                for (let r = 0; r < n; r++) {
+                    if (r === col) continue;
+                    const f = A[r][col];
+                    if (f === 0) continue;
+                    for (let j = 0; j < 2 * n; j++) A[r][j] -= f * A[col][j];
+                }
+            }
+            return A.map(row => row.slice(n));
+        }
+        function matMul(A, B) {
+            const n = A.length, m = B[0].length, k = B.length;
+            const C = Array.from({length: n}, () => new Array(m).fill(0));
+            for (let i = 0; i < n; i++) for (let p = 0; p < k; p++) {
+                const a = A[i][p]; if (a === 0) continue;
+                for (let j = 0; j < m; j++) C[i][j] += a * B[p][j];
+            }
+            return C;
+        }
+        function dematel(A) {
+            const n = A.length;
+            const X = normalizeMatrix(A);
+            const IminusX = X.map((row, i) => row.map((v, j) => (i === j ? 1 : 0) - v));
+            let inv;
+            try { inv = invertMatrix(IminusX); }
+            catch (e) {
+                // 極端情況（所有列和相等且達最大值）(I-X) 奇異：微縮 X 後重算
+                const X2 = X.map(row => row.map(v => v * (1 - 1e-9)));
+                const ImX2 = X2.map((row, i) => row.map((v, j) => (i === j ? 1 : 0) - v));
+                inv = invertMatrix(ImX2);
+                const T2 = matMul(X2, inv);
+                return finishDematel(X2, T2);
+            }
+            const T = matMul(X, inv);
+            return finishDematel(X, T);
+        }
+        function finishDematel(X, T) {
+            const n = T.length;
+            const D = T.map(row => row.reduce((a, b) => a + b, 0));
+            const R = Array.from({length: n}, (_, j) => T.reduce((a, row) => a + row[j], 0));
+            const prominence = D.map((d, i) => d + R[i]);
+            const relation = D.map((d, i) => d - R[i]);
+            let sum = 0; T.forEach(row => row.forEach(v => sum += v));
+            const threshold = sum / (n * n);
+            return { X, T, D, R, prominence, relation, threshold };
+        }
+        // === DEMATEL CORE END ===
+
+        // --- 2. 瀏覽器偵測與處理（原版保留） ---
+        document.addEventListener('DOMContentLoaded', function() {
+            function isUnsupportedBrowser() {
+                const userAgent = navigator.userAgent;
+                return /Line\//i.test(userAgent) || /Juiker/i.test(userAgent);
+            }
+            if (isUnsupportedBrowser()) {
+                document.getElementById('main-content').style.display = 'none';
+                document.getElementById('browser-blocker').style.display = 'block';
+            }
+            const copyButton = document.getElementById('copyUrlButton');
+            if (copyButton) {
+                copyButton.addEventListener('click', function() {
+                    const urlToCopy = window.location.href;
+                    const textArea = document.createElement('textarea');
+                    textArea.value = urlToCopy;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    try {
+                        document.execCommand('copy');
+                        showAlert('網址已複製！請貼到您的瀏覽器中開啟。');
+                    } catch (err) {
+                        showAlert('複製失敗，請手動複製網址。');
+                        console.error('無法複製網址:', err);
+                    }
+                    document.body.removeChild(textArea);
+                });
+            }
+            loadProgress();
+            refreshAllCells();
+        });
+
+        // --- 3. 儲存與載入進度（自動儲存＋原版手動儲存） ---
+        function collectFormData() {
+            const formData = new FormData(dematelForm);
+            return Object.fromEntries(formData.entries());
+        }
+        function saveProgress(silent) {
+            try {
+                localStorage.setItem(localStorageKey, JSON.stringify(collectFormData()));
+                if (!silent) showAlert('您的填寫進度已成功儲存！');
+            } catch (e) {
+                console.error("儲存進度時發生錯誤:", e);
+                if (!silent) showAlert('儲存進度失敗，可能是瀏覽器儲存空間已滿。');
+            }
+        }
+        function scheduleAutosave() {
+            clearTimeout(autosaveTimer);
+            autosaveTimer = setTimeout(() => saveProgress(true), 300);
+        }
+        function loadProgress() {
+            try {
+                const savedData = localStorage.getItem(localStorageKey);
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    for (const name in data) {
+                        if (!Object.prototype.hasOwnProperty.call(data, name)) continue;
+                        const value = data[name];
+                        const elements = dematelForm.elements[name];
+                        if (!elements) continue;
+                        if (elements.type === 'radio' || (elements.length > 0 && elements[0].type === 'radio')) {
+                            const radioGroup = elements instanceof NodeList ? elements : [elements];
+                            for (const radio of radioGroup) {
+                                if (radio.value === value) {
+                                    radio.checked = true;
+                                    if (name === 'military_service_status') toggleRetiredOptions();
+                                    break;
+                                }
+                            }
+                        } else {
+                            elements.value = value;
+                        }
+                    }
+                    showAlert('已成功載入您上次儲存的進度。');
+                }
+            } catch(e) {
+                console.error("載入進度時發生錯誤:", e);
+                localStorage.removeItem(localStorageKey);
+                showAlert('載入先前進度失敗，資料可能已損毀。');
+            }
+        }
+
+        // --- 4. UI 生成與事件 ---
+        function showAlert(message) {
+            const alertBox = document.getElementById('customAlert');
+            document.getElementById('customAlertMessage').textContent = message;
+            alertBox.style.display = 'block';
+            setTimeout(() => { alertBox.style.display = 'none'; }, 3500);
+        }
+        function formatAspectNameForDisplay(name) {
+            return name.length === 4 ? name.substring(0, 2) + '<br>' + name.substring(2, 4) : name;
+        }
+        function cellInput(i, j) { return document.querySelector(`input[name="rating_${i}_${j}"]`); }
+        function isValidCellValue(v) { return /^[0-4]$/.test(String(v).trim()); }
+        function paintCell(input) {
+            const v = input.value.trim();
+            if (isValidCellValue(v)) input.setAttribute('data-val', v);
+            else input.removeAttribute('data-val');
+        }
+        function updateProgress() {
+            let filled = 0;
+            document.querySelectorAll('.input-cell').forEach(inp => { if (isValidCellValue(inp.value)) filled++; });
+            const pct = Math.round(filled / TOTAL_CELLS * 100);
+            document.getElementById('progressText').textContent = `已填 ${filled} / ${TOTAL_CELLS}（${pct}%）`;
+            document.getElementById('progressFill').style.width = pct + '%';
+            return filled;
+        }
+        function refreshAllCells() {
+            document.querySelectorAll('.input-cell').forEach(paintCell);
+            updateProgress();
+            if (currentMode === 'guided') renderGuidedRow();
+        }
+        function onCellChanged(i, j, value, source) {
+            const tableInp = cellInput(i, j);
+            if (source !== 'table' && tableInp) { tableInp.value = value; }
+            if (tableInp) { paintCell(tableInp); tableInp.classList.remove('error-empty', 'error-range'); }
+            if (source !== 'guided') syncGuidedInput(i, j, value);
+            updateProgress();
+            if (currentMode === 'guided' && i === guidedRow) updateGuidedStatus();
+            scheduleAutosave();
+        }
+        function generateDematalTable() {
+            const tableBody = dematelForm.querySelector('.dematel-table tbody');
+            const headerRow = dematelForm.querySelector('.dematel-table thead tr');
+            headerRow.querySelector('th').innerHTML = '影響構面(i)↓ <br> 被影響構面(j)→';
+            aspects.forEach(aspect => {
+                const th = document.createElement('th');
+                th.classList.add('aspect-cell');
+                th.innerHTML = formatAspectNameForDisplay(aspect);
+                headerRow.appendChild(th);
+            });
+            aspects.forEach((rowAspect, rowIndex) => {
+                const tr = document.createElement('tr');
+                const tdName = document.createElement('td');
+                tdName.classList.add('aspect-name-col');
+                tdName.innerHTML = formatAspectNameForDisplay(rowAspect);
+                tr.appendChild(tdName);
+                aspects.forEach((colAspect, colIndex) => {
+                    const td = document.createElement('td');
+                    if (rowIndex === colIndex) {
+                        td.classList.add('diagonal-cell');
+                        td.textContent = '██';
+                    } else {
+                        td.classList.add('input-cell-container');
+                        const input = document.createElement('input');
+                        input.type = 'number'; input.min = '0'; input.max = '4'; input.step = '1';
+                        input.inputMode = 'numeric';
+                        input.name = `rating_${rowIndex}_${colIndex}`;
+                        input.className = 'input-cell';
+                        input.setAttribute('data-row', rowIndex);
+                        input.setAttribute('data-col', colIndex);
+                        input.setAttribute('aria-label', `${rowAspect} 影響 ${colAspect}`);
+                        input.addEventListener('input', function() {
+                            let v = this.value.replace(/[^0-4]/g, '');
+                            if (v.length > 1) v = v.slice(-1);
+                            this.value = v;
+                            onCellChanged(rowIndex, colIndex, v, 'table');
+                        });
+                        input.addEventListener('keypress', function(e) { if (e.key === 'Enter') e.preventDefault(); });
+                        td.appendChild(input);
+                    }
+                    tr.appendChild(td);
+                });
+                tableBody.appendChild(tr);
+            });
+        }
+        generateDematalTable();
+
+        // --- 5. 逐列引導模式 ---
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('modeTableBtn').classList.toggle('active', mode === 'table');
+            document.getElementById('modeGuidedBtn').classList.toggle('active', mode === 'guided');
+            dematelForm.querySelector('.dematel-table-container').style.display = mode === 'table' ? '' : 'none';
+            document.getElementById('guidedPanel').classList.toggle('hidden', mode !== 'guided');
+            if (mode === 'guided') renderGuidedRow();
+        }
+        function rowFilledCount(i) {
+            let c = 0;
+            for (let j = 0; j < N; j++) if (j !== i && isValidCellValue(cellInput(i, j).value)) c++;
+            return c;
+        }
+        function updateGuidedStatus() {
+            const c = rowFilledCount(guidedRow);
+            const el = document.getElementById('guidedRowStatus');
+            el.textContent = c === N - 1 ? `✓ 本列完成（${c}/${N - 1}）` : `本列已填 ${c} / ${N - 1}`;
+            el.style.color = c === N - 1 ? '#059669' : '#b45309';
+        }
+        function syncGuidedInput(i, j, value) {
+            if (i !== guidedRow) return;
+            const g = document.querySelector(`.guided-input[data-row="${i}"][data-col="${j}"]`);
+            if (g) { g.value = value; paintCell(g); }
+            document.querySelectorAll(`.score-btns[data-col="${j}"] button`).forEach(b =>
+                b.classList.toggle('sel', b.getAttribute('data-score') === String(value)));
+        }
+        function renderGuidedRow() {
+            const i = guidedRow;
+            document.getElementById('guidedTitle').textContent = `第 ${i + 1} / ${N} 列：「${aspects[i]}」的影響`;
+            const list = document.getElementById('guidedList');
+            list.innerHTML = '';
+            aspects.forEach((colAspect, j) => {
+                if (j === i) return;
+                const div = document.createElement('div');
+                div.className = 'guided-row-item';
+                const label = document.createElement('span');
+                label.className = 'font-semibold text-gray-800';
+                label.textContent = `→ ${colAspect}`;
+                const right = document.createElement('div');
+                right.className = 'flex items-center gap-2 flex-wrap justify-end';
+                const btns = document.createElement('div');
+                btns.className = 'score-btns flex gap-1';
+                btns.setAttribute('data-col', j);
+                const current = cellInput(i, j).value.trim();
+                for (let s = 0; s <= 4; s++) {
+                    const b = document.createElement('button');
+                    b.type = 'button'; b.textContent = s;
+                    b.setAttribute('data-score', s);
+                    if (String(s) === current) b.classList.add('sel');
+                    b.addEventListener('click', () => {
+                        const g = document.querySelector(`.guided-input[data-row="${i}"][data-col="${j}"]`);
+                        if (g) { g.value = s; paintCell(g); }
+                        btns.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
+                        onCellChanged(i, j, String(s), 'guided');
+                    });
+                    btns.appendChild(b);
+                }
+                const input = document.createElement('input');
+                input.type = 'number'; input.min = '0'; input.max = '4'; input.step = '1'; input.inputMode = 'numeric';
+                input.className = 'guided-input';
+                input.setAttribute('data-row', i); input.setAttribute('data-col', j);
+                input.setAttribute('aria-label', `${aspects[i]} 影響 ${colAspect}`);
+                input.value = current; paintCell(input);
+                input.addEventListener('input', function() {
+                    let v = this.value.replace(/[^0-4]/g, '');
+                    if (v.length > 1) v = v.slice(-1);
+                    this.value = v; paintCell(this);
+                    btns.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x.getAttribute('data-score') === v));
+                    onCellChanged(i, j, v, 'guided');
+                });
+                right.appendChild(btns); right.appendChild(input);
+                div.appendChild(label); div.appendChild(right);
+                list.appendChild(div);
+            });
+            document.getElementById('guidedPrevBtn').disabled = i === 0;
+            document.getElementById('guidedNextBtn').textContent = i === N - 1 ? '最後一列' : '下一列';
+            updateGuidedStatus();
+        }
+        document.getElementById('modeTableBtn').addEventListener('click', () => setMode('table'));
+        document.getElementById('modeGuidedBtn').addEventListener('click', () => setMode('guided'));
+        document.getElementById('guidedPrevBtn').addEventListener('click', () => { if (guidedRow > 0) { guidedRow--; renderGuidedRow(); } });
+        document.getElementById('guidedNextBtn').addEventListener('click', () => { if (guidedRow < N - 1) { guidedRow++; renderGuidedRow(); } });
+        document.getElementById('jumpNextBtn').addEventListener('click', function() {
+            for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+                if (i === j) continue;
+                const inp = cellInput(i, j);
+                if (!isValidCellValue(inp.value)) {
+                    if (currentMode === 'guided') {
+                        guidedRow = i; renderGuidedRow();
+                        const g = document.querySelector(`.guided-input[data-row="${i}"][data-col="${j}"]`);
+                        if (g) { g.scrollIntoView({behavior: 'smooth', block: 'center'}); g.focus(); }
+                    } else {
+                        inp.scrollIntoView({behavior: 'smooth', block: 'center'}); inp.focus();
+                    }
+                    showAlert(`下一個未填格：「${aspects[i]}」→「${aspects[j]}」`);
+                    return;
+                }
+            }
+            showAlert('210 格已全部填寫完成！');
+        });
+
+        // --- 6. 個人基本資料（原版保留） ---
+        const retiredRadio = document.getElementById('retired_radio');
+        const retiredOptions = document.getElementById('retired_options');
+        const activeRadio = document.querySelector('input[name="military_service_status"][value="現役"]');
+        function toggleRetiredOptions() {
+            if (retiredRadio && retiredRadio.checked) {
+                if (retiredOptions) retiredOptions.classList.remove('hidden');
+            } else {
+                if (retiredOptions) retiredOptions.classList.add('hidden');
+                document.querySelectorAll('input[name="military_service_detail"]').forEach(r => r.checked = false);
+            }
+        }
+        if (activeRadio) activeRadio.addEventListener('change', toggleRetiredOptions);
+        if (retiredRadio) retiredRadio.addEventListener('change', toggleRetiredOptions);
+        toggleRetiredOptions();
+        document.querySelectorAll('#personalDataSection input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const fc = this.closest('.personal-info-field');
+                if (fc) fc.classList.remove('error-empty-group');
+                scheduleAutosave();
+            });
+        });
+        document.getElementById('saveProgressButton').addEventListener('click', () => saveProgress(false));
+
+        // --- 7. 矩陣讀取、匯出、匯入 ---
+        function readCurrentMatrix() {
+            const A = [];
+            for (let i = 0; i < N; i++) {
+                const row = [];
+                for (let j = 0; j < N; j++) {
+                    if (i === j) { row.push(0); continue; }
+                    const v = cellInput(i, j).value.trim();
+                    if (!isValidCellValue(v)) return null;
+                    row.push(parseInt(v, 10));
+                }
+                A.push(row);
+            }
+            return A;
+        }
+        function personalData() {
+            const fd = new FormData(dematelForm);
+            const keys = ['gender','experience','education','rank','job_type','military_service_status','military_service_detail'];
+            const out = {};
+            keys.forEach(k => out[k] = fd.get(k) || null);
+            return out;
+        }
+        function downloadFile(filename, content, type) {
+            const blob = new Blob([content], {type});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = filename;
+            document.body.appendChild(a); a.click();
+            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        }
+        function timestamp() {
+            const d = new Date(), p = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+        }
+        document.getElementById('exportJsonBtn').addEventListener('click', function() {
+            const A = readCurrentMatrix();
+            if (!A) { showAlert('尚有未填格，填滿 210 格後才能匯出。'); document.getElementById('jumpNextBtn').click(); return; }
+            const payload = { tool: 'dematel-survey-upgraded', version: 2, exportedAt: new Date().toISOString(), aspects, matrix: A, personal: personalData() };
+            downloadFile(`dematel-response-${timestamp()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+            showAlert('JSON 已匯出。');
+        });
+        document.getElementById('exportCsvBtn').addEventListener('click', function() {
+            const A = readCurrentMatrix();
+            if (!A) { showAlert('尚有未填格，填滿 210 格後才能匯出。'); document.getElementById('jumpNextBtn').click(); return; }
+            const lines = [['影響構面\\被影響構面'].concat(aspects).join(',')];
+            A.forEach((row, i) => lines.push([aspects[i]].concat(row).join(',')));
+            downloadFile(`dematel-matrix-${timestamp()}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+            showAlert('CSV 已匯出。');
+        });
+        function parseImportedMatrix(obj) {
+            const m = obj && obj.matrix;
+            if (!Array.isArray(m) || m.length !== N) return null;
+            const A = [];
+            for (let i = 0; i < N; i++) {
+                if (!Array.isArray(m[i]) || m[i].length !== N) return null;
+                const row = [];
+                for (let j = 0; j < N; j++) {
+                    const v = Number(m[i][j]);
+                    if (!isFinite(v) || v < 0 || v > 4) return null;
+                    row.push(i === j ? 0 : v);
+                }
+                A.push(row);
+            }
+            return A;
+        }
+        document.getElementById('importJsonInput').addEventListener('change', async function() {
+            const files = Array.from(this.files || []);
+            if (!files.length) return;
+            const matrices = [], failed = [];
+            for (const f of files) {
+                try {
+                    const obj = JSON.parse(await f.text());
+                    const A = parseImportedMatrix(obj);
+                    if (A) matrices.push(A); else failed.push(f.name);
+                } catch (e) { failed.push(f.name); }
+            }
+            const status = document.getElementById('importStatus');
+            if (!matrices.length) {
+                status.textContent = `匯入失敗：${failed.join('、')} 不是本工具匯出的有效 JSON。`;
+                return;
+            }
+            const avg = Array.from({length: N}, (_, i) => Array.from({length: N}, (_, j) =>
+                matrices.reduce((s, A) => s + A[i][j], 0) / matrices.length));
+            status.textContent = `已匯入 ${matrices.length} 份填答，平均矩陣分析如下。` +
+                (failed.length ? `（無法讀取：${failed.join('、')}）` : '');
+            runAnalysis(avg, `${matrices.length} 份填答平均矩陣`);
+            this.value = '';
+        });
+
+        // --- 8. 分析呈現 ---
+        function fmt(x) { return (Math.round(x * 1000) / 1000).toFixed(3); }
+        function buildAnalysisTableHTML(result) {
+            const order = aspects.map((_, i) => i).sort((a, b) => result.prominence[b] - result.prominence[a]);
+            let html = '<thead><tr><th>排名</th><th>構面</th><th>D（影響總和）</th><th>R（被影響總和）</th><th>中心度 D+R</th><th>原因度 D−R</th><th>分類</th></tr></thead><tbody>';
+            order.forEach((idx, rank) => {
+                const rel = result.relation[idx];
+                const group = rel > 0 ? '<span class="group-cause">原因群</span>' : (rel < 0 ? '<span class="group-effect">結果群</span>' : '中性');
+                html += `<tr><td>${rank + 1}</td><td class="font-semibold">${aspects[idx]}</td><td>${fmt(result.D[idx])}</td><td>${fmt(result.R[idx])}</td><td>${fmt(result.prominence[idx])}</td><td>${fmt(rel)}</td><td>${group}</td></tr>`;
+            });
+            return html + '</tbody>';
+        }
+        function buildScatterSVG(result) {
+            const W = 680, H = 440, m = {l: 60, r: 30, t: 30, b: 55};
+            const xs = result.prominence, ys = result.relation;
+            let xMin = Math.min(...xs), xMax = Math.max(...xs);
+            let yMin = Math.min(0, ...ys), yMax = Math.max(0, ...ys);
+            const xPad = (xMax - xMin || 1) * 0.12, yPad = (yMax - yMin || 1) * 0.15;
+            xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
+            const X = v => m.l + (v - xMin) / (xMax - xMin) * (W - m.l - m.r);
+            const Y = v => H - m.b - (v - yMin) / (yMax - yMin) * (H - m.t - m.b);
+            let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="DEMATEL 因果圖" xmlns="http://www.w3.org/2000/svg">`;
+            s += `<line x1="${m.l}" y1="${Y(0)}" x2="${W - m.r}" y2="${Y(0)}" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+            s += `<line x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H - m.b}" stroke="#94a3b8"/>`;
+            s += `<line x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}" stroke="#94a3b8"/>`;
+            s += `<text x="${W - m.r}" y="${Y(0) - 6}" text-anchor="end" font-size="12" fill="#dc2626">原因群（D−R &gt; 0）</text>`;
+            s += `<text x="${W - m.r}" y="${Y(0) + 18}" text-anchor="end" font-size="12" fill="#0369a1">結果群（D−R &lt; 0）</text>`;
+            s += `<text x="${(W + m.l) / 2}" y="${H - 12}" text-anchor="middle" font-size="13" fill="#334155">中心度 D+R</text>`;
+            s += `<text x="18" y="${H / 2}" text-anchor="middle" font-size="13" fill="#334155" transform="rotate(-90 18 ${H / 2})">原因度 D−R</text>`;
+            for (let k = 0; k <= 4; k++) {
+                const xv = xMin + (xMax - xMin) * k / 4, yv = yMin + (yMax - yMin) * k / 4;
+                s += `<text x="${X(xv)}" y="${H - m.b + 18}" text-anchor="middle" font-size="11" fill="#64748b">${fmt(xv)}</text>`;
+                s += `<text x="${m.l - 6}" y="${Y(yv) + 4}" text-anchor="end" font-size="11" fill="#64748b">${fmt(yv)}</text>`;
+            }
+            aspects.forEach((name, i) => {
+                const cx = X(xs[i]), cy = Y(ys[i]);
+                const color = ys[i] > 0 ? '#dc2626' : (ys[i] < 0 ? '#0284c7' : '#64748b');
+                s += `<circle cx="${cx}" cy="${cy}" r="6" fill="${color}" fill-opacity="0.85"><title>${name}：D+R=${fmt(xs[i])}，D−R=${fmt(ys[i])}</title></circle>`;
+                s += `<text x="${cx + 9}" y="${cy + 4}" font-size="12" fill="#1e293b">${name}</text>`;
+            });
+            return s + '</svg>';
+        }
+        function buildNetworkSVG(result, threshold) {
+            const W = 680, H = 640, cx0 = W / 2, cy0 = H / 2, rad = 245, nodeR = 30;
+            const pos = aspects.map((_, i) => {
+                const ang = -Math.PI / 2 + i * 2 * Math.PI / N;
+                return [cx0 + rad * Math.cos(ang), cy0 + rad * Math.sin(ang)];
+            });
+            let maxT = 0; result.T.forEach(row => row.forEach(v => { if (v > maxT) maxT = v; }));
+            let edges = 0, lines = '';
+            for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+                if (i === j || result.T[i][j] < threshold) continue;
+                edges++;
+                const [x1, y1] = pos[i], [x2, y2] = pos[j];
+                const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+                const ux = dx / len, uy = dy / len;
+                const sx = x1 + ux * nodeR, sy = y1 + uy * nodeR;
+                const ex = x2 - ux * (nodeR + 7), ey = y2 - uy * (nodeR + 7);
+                const wdt = 0.7 + 2.6 * (maxT ? result.T[i][j] / maxT : 0);
+                lines += `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#7c3aed" stroke-opacity="0.45" stroke-width="${wdt}" marker-end="url(#arrow)"><title>${aspects[i]} → ${aspects[j]}：${fmt(result.T[i][j])}</title></line>`;
+            }
+            let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="DEMATEL 影響網路圖" xmlns="http://www.w3.org/2000/svg">`;
+            s += '<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#7c3aed" fill-opacity="0.7"/></marker></defs>';
+            s += lines;
+            aspects.forEach((name, i) => {
+                const [x, y] = pos[i];
+                const color = result.relation[i] > 0 ? '#fee2e2' : (result.relation[i] < 0 ? '#e0f2fe' : '#f1f5f9');
+                const stroke = result.relation[i] > 0 ? '#dc2626' : (result.relation[i] < 0 ? '#0284c7' : '#64748b');
+                s += `<circle cx="${x}" cy="${y}" r="${nodeR}" fill="${color}" stroke="${stroke}" stroke-width="1.8"><title>${name}：D+R=${fmt(result.prominence[i])}，D−R=${fmt(result.relation[i])}</title></circle>`;
+                s += `<text x="${x}" y="${y - 2}" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">${name.slice(0, 2)}</text>`;
+                s += `<text x="${x}" y="${y + 13}" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">${name.slice(2)}</text>`;
+            });
+            return { svg: s + '</svg>', edges };
+        }
+        function renderNetwork() {
+            if (!lastAnalysis) return;
+            const slider = document.getElementById('thresholdSlider');
+            const th = parseFloat(slider.value);
+            document.getElementById('thresholdValue').textContent = fmt(th);
+            const { svg, edges } = buildNetworkSVG(lastAnalysis.result, th);
+            document.getElementById('networkWrap').innerHTML = svg;
+            document.getElementById('edgeCount').textContent = `目前顯示 ${edges} 條影響關係（紅：原因群，藍：結果群）。`;
+        }
+        function runAnalysis(matrix, sourceLabel) {
+            let result;
+            try { result = dematel(matrix); }
+            catch (e) { showAlert('分析失敗：' + e.message); return; }
+            lastAnalysis = { sourceLabel, matrix, result };
+            if (result.threshold > 10) showAlert('注意：此矩陣接近奇異（各列總和幾乎相等），分析數值可能極端，請檢查填答。');
+            document.getElementById('analysisResults').classList.remove('hidden');
+            document.getElementById('analysisTable').innerHTML = buildAnalysisTableHTML(result);
+            document.getElementById('scatterWrap').innerHTML = buildScatterSVG(result);
+            let maxT = 0; result.T.forEach(row => row.forEach(v => { if (v > maxT) maxT = v; }));
+            const slider = document.getElementById('thresholdSlider');
+            slider.min = 0; slider.max = maxT; slider.value = result.threshold;
+            renderNetwork();
+            document.getElementById('printAnalysisBtn').disabled = false;
+            showAlert(`分析完成（${sourceLabel}）。`);
+            document.getElementById('analysisResults').scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        document.getElementById('analyzeCurrentBtn').addEventListener('click', function() {
+            const A = readCurrentMatrix();
+            if (!A) { showAlert('尚有未填格，填滿 210 格後才能分析本份填答。'); document.getElementById('jumpNextBtn').click(); return; }
+            document.getElementById('importStatus').textContent = '分析對象：本份填答。';
+            runAnalysis(A, '本份填答');
+        });
+        document.getElementById('thresholdSlider').addEventListener('input', renderNetwork);
+        document.getElementById('printAnalysisBtn').addEventListener('click', function() {
+            if (!lastAnalysis) return;
+            const { sourceLabel, result } = lastAnalysis;
+            const th = parseFloat(document.getElementById('thresholdSlider').value);
+            document.getElementById('printAnalysisSection').innerHTML =
+                `<h2 style="text-align:center;font-size:14pt;">DEMATEL 分析報告</h2>` +
+                `<p>分析對象：${sourceLabel}；門檻值：${fmt(th)}（T 全部元素平均：${fmt(result.threshold)}）</p>` +
+                `<table>${buildAnalysisTableHTML(result)}</table>` +
+                `<h3>因果圖</h3>${buildScatterSVG(result)}` +
+                `<h3>影響網路圖</h3>${buildNetworkSVG(result, th).svg}`;
+            document.body.classList.add('print-analysis');
+            setTimeout(() => { window.print(); document.body.classList.remove('print-analysis'); }, 300);
+        });
+
+        // --- 9. 列印問卷結果與提交（原版保留） ---
+        function formatAspectNameForPrint(name) { return name.length === 4 ? name.substring(0,2)+'<br>'+name.substring(2,4) : name; }
+        function generatePrintableDematalTable(data) {
+            const tableContainer = document.getElementById('printSectionDematalTable');
+            tableContainer.innerHTML = '<h2 style="text-align:center; font-size:14pt; margin-bottom:15px;">DEMATEL 影響程度評估結果</h2>';
+            const table = document.createElement('table');
+            table.style.cssText = "width: 100%; border-collapse: collapse; font-size: 8pt; table-layout: fixed;";
+            const thead = table.createTHead(); const headerRowPrint = thead.insertRow();
+            let thPrint = headerRowPrint.insertCell();
+            thPrint.innerHTML = '影響構面↓<br>被影響構面→';
+            thPrint.style.cssText = 'border: 1px solid black; padding: 2px; background-color: #f0f0f0; vertical-align: middle;';
+            aspects.forEach(aspect => {
+                thPrint = headerRowPrint.insertCell();
+                thPrint.innerHTML = formatAspectNameForPrint(aspect);
+                thPrint.style.cssText = 'border: 1px solid black; padding: 2px; background-color: #f0f0f0; text-align: center; vertical-align: middle;';
+                thPrint.classList.add('aspect-header-print');
+            });
+            const tbodyPrint = table.createTBody();
+            aspects.forEach((rowAspect, rowIndex) => {
+                const trPrint = tbodyPrint.insertRow();
+                let tdPrint = trPrint.insertCell();
+                tdPrint.innerHTML = formatAspectNameForPrint(rowAspect);
+                tdPrint.style.cssText = 'border: 1px solid black; padding: 2px; font-weight: bold; background-color: #f0f0f0; text-align: center; vertical-align: middle;';
+                aspects.forEach((colAspect, colIndex) => {
+                    tdPrint = trPrint.insertCell();
+                    if (rowIndex === colIndex) {
+                        tdPrint.textContent = '██';
+                        tdPrint.style.cssText = 'border: 1px solid black; padding: 2px; text-align: center; vertical-align: middle; background-color: #cccccc; color: #cccccc;';
+                    } else {
+                        const key = `${rowAspect}_影響_${colAspect}`;
+                        tdPrint.textContent = data[key] !== null && data[key] !== "無效輸入" ? data[key] : '-';
+                        tdPrint.style.cssText = 'border: 1px solid black; padding: 2px; text-align: center; vertical-align: middle;';
+                    }
+                });
+            });
+            tableContainer.appendChild(table);
+        }
+        function generatePrintablePersonalData(data) {
+            const container = document.getElementById('printSectionPersonalData');
+            container.innerHTML = '<h2 style="font-size:12pt; margin-bottom:10px;">個人基本資料</h2>';
+            const personalDataMap = {
+                gender: "1. 性別", experience: "2. 年資", education: "3. 教育程度", rank: "4. 階級", job_type: "5. 職務類型", military_service_status: "6. 兵役情況", military_service_detail: "   - 詳細情況"
+            };
+            for (const key in personalDataMap) {
+                if (data[key] !== undefined && data[key] !== null) {
+                    if (key === 'military_service_detail' && data['military_service_status'] !== '已退役') continue;
+                    const p = document.createElement('p');
+                    p.style.fontSize = '10pt'; p.style.marginBottom = '5px';
+                    p.textContent = `${personalDataMap[key]}：${data[key] || '未填寫'}`;
+                    container.appendChild(p);
+                }
+            }
+        }
+        dematelForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            document.querySelectorAll('.input-cell.error-empty, .input-cell.error-range').forEach(el => el.classList.remove('error-empty', 'error-range'));
+            document.querySelectorAll('.personal-info-field.error-empty-group').forEach(el => el.classList.remove('error-empty-group'));
+            const formData = new FormData(this);
+            const collectedData = {};
+            let firstEmpty = null, firstRange = null;
+            aspects.forEach((rowAspect, rowIndex) => {
+                aspects.forEach((colAspect, colIndex) => {
+                    if (rowIndex === colIndex) return;
+                    const inputField = cellInput(rowIndex, colIndex);
+                    if (inputField.value.trim() === "") {
+                        inputField.classList.add('error-empty');
+                        if (!firstEmpty) firstEmpty = {inputField, rowIndex, colIndex};
+                    } else if (!isValidCellValue(inputField.value)) {
+                        inputField.classList.add('error-range');
+                        if (!firstRange) firstRange = {inputField, rowIndex, colIndex};
+                    }
+                });
+            });
+            if (firstEmpty) {
+                showAlert('DEMATEL評估表尚有未填答的儲存格，請全部填寫完成後再提交。');
+                if (currentMode === 'guided') { guidedRow = firstEmpty.rowIndex; renderGuidedRow(); }
+                firstEmpty.inputField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstEmpty.inputField.focus();
+                return;
+            }
+            if (firstRange) {
+                showAlert('部分DEMATEL評分輸入無效或超出範圍 (0-4)，請檢查標示的欄位。');
+                if (currentMode === 'guided') { guidedRow = firstRange.rowIndex; renderGuidedRow(); }
+                firstRange.inputField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstRange.inputField.focus();
+                return;
+            }
+            let firstEmptyPersonal = null;
+            ["gender", "experience", "education", "rank", "job_type", "military_service_status"].forEach(fieldName => {
+                if (!formData.get(fieldName)) {
+                    const container = document.querySelector(`.personal-info-field[data-field-name="${fieldName}"]`);
+                    if (container) { container.classList.add('error-empty-group'); if (!firstEmptyPersonal) firstEmptyPersonal = container; }
+                }
+            });
+            const militaryStatusValue = formData.get('military_service_status');
+            if (militaryStatusValue === '已退役' && !formData.get('military_service_detail')) {
+                retiredOptions.classList.add('error-empty-group');
+                if (!firstEmptyPersonal) firstEmptyPersonal = retiredOptions.closest('.personal-info-field');
+            }
+            if (firstEmptyPersonal) {
+                showAlert('個人基本資料尚有項目未填寫，請檢查並完成後再提交。');
+                firstEmptyPersonal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const firstRadio = firstEmptyPersonal.querySelector('input[type="radio"]');
+                if (firstRadio) firstRadio.focus();
+                return;
+            }
+            aspects.forEach((rowAspect, rowIndex) => {
+                aspects.forEach((colAspect, colIndex) => {
+                    if (rowIndex !== colIndex)
+                        collectedData[`${rowAspect}_影響_${colAspect}`] = parseInt(formData.get(`rating_${rowIndex}_${colIndex}`), 10);
+                });
+            });
+            collectedData.gender = formData.get('gender') || "未填寫";
+            collectedData.experience = formData.get('experience') || "未填寫";
+            collectedData.education = formData.get('education') || "未填寫";
+            collectedData.rank = formData.get('rank') || "未填寫";
+            collectedData.job_type = formData.get('job_type') || "未填寫";
+            collectedData.military_service_status = militaryStatusValue || "未填寫";
+            collectedData.military_service_detail = militaryStatusValue === '已退役'
+                ? (formData.get('military_service_detail') || "未選擇詳細情況") : null;
+            saveProgress(true);
+            generatePrintableDematalTable(collectedData);
+            generatePrintablePersonalData(collectedData);
+            setTimeout(() => {
+                window.print();
+                showAlert('問卷資料已準備好列印。');
+            }, 500);
+        });
+
+    </script>
 </body>
 </html>
